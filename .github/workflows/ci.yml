@@ -1,0 +1,13 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -B build && cmake --build build -j
+      - run: ctest --test-dir build --output-on-failure
+      - name: Tests with sanitizers
+        run: |
+          g++ -std=c++20 -O1 -g -fsanitize=address,undefined -Iinclude tests/test_main.cpp -o san
+          ./san
